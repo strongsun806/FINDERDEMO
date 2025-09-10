@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>FINDER · 혼잡 예측</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="../style.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1>혼잡 예측 · 경로 추천</h1>
+    <p class="subtitle">빅데이터/AI 기반 혼잡도·ETA 개선 효과(시뮬)</p>
+  </header>
+
+  <main class="container">
+    <div class="panel">
+      <h3>시간대별 혼잡도 지수</h3>
+      <canvas id="c1"></canvas>
+    </div>
+
+    <div class="panel" style="margin-top:14px;">
+      <h3>경로 추천에 따른 ETA 개선</h3>
+      <canvas id="c2"></canvas>
+    </div>
+
+    <div class="toolbar">
+      <a class="btn" href="./index.html">← FINDER 메인</a>
+    </div>
+
+    <p class="note">FINDER의 혼잡 예측과 경로 추천은 ETA 정확도 개선과 작업 완료 시간 단축을 목표로 해. 아래 차트는 20~30% 개선 효과를 가정한 예시야(모의). [【2】](about:blank)</p>
+  </main>
+
+  <script>
+    function series(n, base=40, varr=25){
+      return Array.from({length:n}, ()=> Math.max(5, Math.round(base + (Math.random()*varr - varr/2))));
+    }
+    const hours = Array.from({length:24}, (_,i)=> `${i}h`);
+
+    const c1 = new Chart(document.getElementById('c1'), {
+      type: 'line',
+      data: {
+        labels: hours,
+        datasets: [
+          {label:'기존', data: series(24, 55, 30), borderColor:'#fb7185', tension:.3},
+          {label:'추천 경로 적용', data: series(24, 40, 20), borderColor:'#34d399', tension:.3}
+        ]
+      },
+      options: { plugins:{legend:{labels:{color:'#e5e7eb'}}}, scales:{x:{ticks:{color:'#94a3b8'}}, y:{ticks:{color:'#94a3b8'}}} }
+    });
+
+    const c2 = new Chart(document.getElementById('c2'), {
+      type: 'bar',
+      data: {
+        labels: ['A','B','C','D','E','F'],
+        datasets: [
+          {label:'기존 ETA(분)', data:[90,70,100,85,80,95], backgroundColor:'#64748b'},
+          {label:'추천 후 ETA(분)', data:[65,55,75,62,61,70], backgroundColor:'#34d399'}
+        ]
+      },
+      options: { plugins:{legend:{labels:{color:'#e5e7eb'}}}, scales:{x:{ticks:{color:'#94a3b8'}}, y:{ticks:{color:'#94a3b8'}}} }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+:root{
+  --bg: #0f172a;         /* slate-900 */
+  --panel: #111827;      /* gray-900 */
+  --muted: #94a3b8;      /* slate-400 */
+  --text: #e5e7eb;       /* gray-200 */
+  --accent: #22d3ee;     /* cyan-400 */
+  --accent-2: #34d399;   /* emerald-400 */
+  --danger: #fb7185;     /* rose-400 */
+  --warning: #f59e0b;    /* amber-500 */
+  --card: #0b1220;
+  --border: #1f2937;     /* gray-800 */
+  --chip: #1e293b;       /* slate-800 */
+}
+*{ box-sizing: border-box; }
+html, body{
+  margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Apple SD Gothic Neo, NanumBarunGothic, "Noto Sans KR", sans-serif;
+}
+a{ color: inherit; text-decoration: none; }
+.app-header{
+  padding: 28px 16px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(120deg, rgba(34,211,238,.06), rgba(52,211,153,.06));
+}
+.app-header h1{ margin: 0 0 6px; font-size: 24px; }
+.subtitle{ margin: 0; color: var(--muted); }
+
+.container{ max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+.grid-2{
+  display: grid; gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+.card{
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px; box-shadow: 0 6px 18px rgba(0,0,0,.25);
+}
+.link-card:hover{ border-color: var(--accent); box-shadow: 0 10px 20px rgba(34,211,238,.12); }
+.card h2{ margin: 0 0 8px; }
+.card p{ margin: 0 0 8px; color: var(--muted); }
+.card ul{ margin: 8px 0 0 16px; color: var(--muted); }
+
+.toolbar{
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0 18px;
+}
+.btn{
+  background: var(--chip); border: 1px solid var(--border); color: var(--text);
+  padding: 8px 12px; border-radius: 10px; cursor: pointer;
+}
+.btn:hover{ border-color: var(--accent); }
+.btn-primary{ background: linear-gradient(120deg, #22d3ee33, #34d39933); border-color: var(--accent); }
+.btn-danger{ background: #3b0f16; border-color: #4c1d1d; color: #fecaca; }
+.btn-warning{ background: #3a2d0f; border-color: #513c14; color: #fde68a; }
+.badge{ display: inline-block; padding: 3px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); font-size: 12px; }
+
+.panel{
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+}
+.panel h3{ margin: 0 0 10px; font-size: 16px; }
+
+.two-col{
+  display: grid; gap: 16px;
+  grid-template-columns: 2fr 1fr;
+}
+@media (max-width: 900px){ .two-col{ grid-template-columns: 1fr; } }
+
+.table{
+  width: 100%; border-collapse: collapse; font-size: 14px;
+}
+.table th, .table td{
+  padding: 10px; border-bottom: 1px solid var(--border);
+}
+.table th{ text-align: left; color: var(--muted); font-weight: 600; }
+.tr-ok{ color: var(--accent-2); }
+.tr-warn{ color: var(--warning); }
+.tr-bad{ color: var(--danger); }
+
+.input, select{
+  background: #0a0f1a; border: 1px solid var(--border); color: var(--text);
+  padding: 8px 10px; border-radius: 10px; width: 100%;
+}
+.form-row{ display: grid; gap: 10px; grid-template-columns: repeat(2,1fr); }
+@media (max-width: 700px){ .form-row{ grid-template-columns: 1fr; } }
+
+.kpis{ display: grid; gap: 10px; grid-template-columns: repeat(4,1fr); }
+@media (max-width: 900px){ .kpis{ grid-template-columns: repeat(2,1fr); } }
+.kpis .kpi{ background: var(--chip); padding: 12px; border-radius: 10px; border: 1px solid var(--border); }
+.kpis .kpi h4{ margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+.kpis .kpi .val{ font-size: 18px; }
+
+.note{ margin-top: 20px; color: var(--muted); }
+.hr{ height: 1px; background: var(--border); margin: 14px 0; }
+
+.app-footer{ text-align: center; padding: 30px 0 50px; color: var(--muted); }
+.canvas-wrap{ position: relative; background: #0a0f1a; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.legend{ display: flex; gap: 10px; align-items: center; margin-top: 8px; color: var(--muted); font-size: 13px; }
+.dot{ width: 10px; height: 10px; border-radius: 999px; display: inline-block; }
+.dot.ship{ background: #60a5fa; }
+.dot.truck{ background: #f59e0b; }
+.dot.yt{ background: #34d399; }

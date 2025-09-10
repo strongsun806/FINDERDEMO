@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>FINDER · 자동배차</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="../style.css" rel="stylesheet" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>자동배차</h1>
+    <p class="subtitle">ETA·작업패턴 기반 배차 시뮬</p>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <button id="run" class="btn btn-primary">자동배차 실행</button>
+      <button id="reset" class="btn">초기화</button>
+      <span class="badge" id="allocStatus">대기</span>
+      <a class="btn" href="./index.html">← FINDER 메인</a>
+    </div>
+
+    <div class="two-col">
+      <section class="panel">
+        <h3>도착 예정 트럭</h3>
+        <table class="table" id="tbl-trucks">
+          <thead>
+            <tr><th>ETA(분)</th><th>차량</th><th>중량</th><th>FWD</th><th>컨테이너</th><th>배정</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section class="panel">
+        <h3>야드트랙터 부하</h3>
+        <table class="table" id="tbl-yt">
+          <thead><tr><th>YT</th><th>부하</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </div>
+
+    <p class="note">기본 로직은 가장 빨리 도착하는 트럭을 현재 부하가 가장 낮은 YT에 배정하는 휴리스틱으로, 실제 환경에선 ETA 추정·배치 재작업 최소화 패턴·경로 혼잡 예측과 결합해야 해. [【2】](about:blank)</p>
+  </main>
+
+  <script type="module">
+    import {generateTrucks, generateYTs, pick} from '../shared/util.js';
+
+    let trucks = generateTrucks(16);
+    let yts = generateYTs(6);
+
+    function render(){
+      document.querySelector('#tbl-trucks tbody').innerHTML = trucks.map(t=>`
+        <tr>
+          <td>${t.etaMin}</td><td>${t.plate}</td><td>${t.weight}kg</td>
+          <td>${t.fwd}</td><td>${t.container}</td>
+          <td>${t.assigned ?? '-'}</td>
+        </tr>`).join('');
+      document.querySelector('#tbl-yt tbody').innerHTML = yts.map(y=>`
+        <tr><td>${y.name}</td><td>${y.load}</td></tr>`).join('');
+    }
+    render();
+
+    function allocate(){
+      // ETA 오름차순으로 순회, 부하가 가장 낮은 YT 선택
+      const sorted = [...trucks].sort((a,b)=>a.etaMin-b.etaMin);
+      for(const t of sorted){
+        if(t.assigned) continue;
+        const yt = [...yts].sort((a,b)=>a.load-b.load)[0];
+        yt.load += Math.max(1, Math.round(t.weight/1000)); // 간단 가중치
+        t.assigned = yt.name;
+      }
+    }
+
+    document.getElementById('run').onclick = ()=>{
+      allocate();
+      document.getElementById('allocStatus').textContent = '배차 완료';
+      render();
+    };
+    document.getElementById('reset').onclick = ()=>{
+      trucks = generateTrucks(16);
+      yts = generateYTs(6);
+      document.getElementById('allocStatus').textContent = '대기';
+      render();
+    };
+  </script>
+</body>
+</html>

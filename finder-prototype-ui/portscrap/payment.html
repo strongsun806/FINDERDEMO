@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Port Scrap · 결제</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="../style.css" rel="stylesheet" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>결제</h1>
+    <p class="subtitle">자동 결제(PG 시뮬) 및 야간/주말 처리 옵션</p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h3>결제 정보</h3>
+      <div class="form-row">
+        <div>
+          <label>컨테이너 번호</label>
+          <input id="cn" class="input" placeholder="ABCD1234567" />
+        </div>
+        <div>
+          <label>결제 금액(원)</label>
+          <input id="amount" class="input" type="number" placeholder="50000" />
+        </div>
+        <div>
+          <label>결제 수단</label>
+          <select id="method" class="input">
+            <option>Card</option>
+            <option>Account</option>
+          </select>
+        </div>
+        <div>
+          <label>야간/주말 자동 결제</label><br/>
+          <input type="checkbox" id="night" /> <span class="badge">ON/OFF</span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="pay" class="btn btn-primary">결제 실행</button>
+        <a class="btn" href="./index.html">← Port Scrap 메인</a>
+      </div>
+      <div class="hr"></div>
+      <div id="out"></div>
+    </section>
+
+    <p class="note">컨테이너 번호만으로 요금 조회·결제까지 이어지는 자동화, 야간/주말 자동 처리 가이드를 시연해. [【1】](about:blank)</p>
+  </main>
+
+  <script type="module">
+    import {mockContainerNo, processPayment, fmt} from '../shared/util.js';
+    const $ = (s)=>document.querySelector(s);
+    $('#cn').value = mockContainerNo();
+
+    document.getElementById('pay').onclick = async()=>{
+      const cn = $('#cn').value.trim();
+      const amount = Number($('#amount').value || 60000);
+      const method = $('#method').value;
+      const night = document.getElementById('night').checked;
+
+      const info = document.getElementById('out');
+      info.innerHTML = `<span class="badge">PG</span> 결제 처리 중...`;
+      const tx = await processPayment({cn, amount, method});
+      info.innerHTML = `
+        <div class="kpis">
+          <div class="kpi"><h4>TX</h4><div class="val">${tx.id}</div></div>
+          <div class="kpi"><h4>컨테이너</h4><div class="val">${cn}</div></div>
+          <div class="kpi"><h4>금액</h4><div class="val">${amount.toLocaleString()}원</div></div>
+          <div class="kpi"><h4>수단</h4><div class="val">${method}</div></div>
+          <div class="kpi"><h4>시간</h4><div class="val">${tx.ts}</div></div>
+        </div>
+        ${night ? '<p class="note">야간/주말 자동 결제 플래그: ON</p>' : ''}
+      `;
+    };
+  </script>
+</body>
+</html>

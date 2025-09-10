@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Port Scrap · 해제(자동 승인)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="../style.css" rel="stylesheet" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>해제</h1>
+    <p class="subtitle">결제 완료 시 자동 승인(무인 출고 시연)</p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h3>해제 요청</h3>
+      <div class="form-row">
+        <div>
+          <label>컨테이너 번호</label>
+          <input id="cn" class="input" placeholder="ABCD1234567" />
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="req" class="btn btn-primary">해제 요청</button>
+        <a class="btn" href="./index.html">← Port Scrap 메인</a>
+      </div>
+      <div class="hr"></div>
+      <div id="out"></div>
+    </section>
+
+    <p class="note">결제 완료 시 전자인수도증 등과 연계한 자동 승인 로직으로 무인 출고를 목표로 해. 여기서는 결제 여부를 로컬 원장으로 확인해 시연해. [【1】](about:blank)</p>
+  </main>
+
+  <script type="module">
+    import {mockContainerNo, autoRelease} from '../shared/util.js';
+    const $ = (s)=>document.querySelector(s);
+    $('#cn').value = mockContainerNo();
+
+    document.getElementById('req').onclick = async()=>{
+      const cn = $('#cn').value.trim();
+      document.getElementById('out').innerHTML = `<span class="badge">검증</span> 결제 여부 확인 중...`;
+      const tx = await autoRelease({cn});
+      document.getElementById('out').innerHTML = `
+        <p>결과: <strong class="${tx.type==='RELEASE_OK'?'tr-ok':'tr-bad'}">${tx.type}</strong></p>
+        ${tx.type==='RELEASE_OK' ? '<p class="note">무인 컨테이너 야드 출고 진행 가능</p>' : '<p class="note">결제가 필요합니다</p>'}
+        <p class="note">${tx.ts}</p>
+      `;
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>FINDER · 모니터링</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="../style.css" rel="stylesheet" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>모니터링</h1>
+    <p class="subtitle">실시간 캔버스 시뮬레이션(선박·트럭·YT)</p>
+  </header>
+
+  <main class="container">
+    <div class="kpis">
+      <div class="kpi"><h4>선박 수</h4><div class="val" id="k-ship">-</div></div>
+      <div class="kpi"><h4>트럭 수</h4><div class="val" id="k-truck">-</div></div>
+      <div class="kpi"><h4>YT 수</h4><div class="val" id="k-yt">-</div></div>
+      <div class="kpi"><h4>업데이트</h4><div class="val" id="k-ts">-</div></div>
+    </div>
+
+    <div class="two-col" style="margin-top:14px;">
+      <section class="panel">
+        <h3>야드 뷰(시뮬레이션)</h3>
+        <div class="canvas-wrap">
+          <canvas id="monitorCanvas" width="720" height="360"></canvas>
+        </div>
+        <div class="legend">
+          <span class="dot ship"></span> 선박
+          <span class="dot truck"></span> 트럭
+          <span class="dot yt"></span> 야드트랙터
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>작업자 상태</h3>
+        <table class="table" id="tbl-workers">
+          <thead><tr><th>역할</th><th>상태</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="hr"></div>
+        <a class="btn" href="./index.html">← FINDER 메인</a>
+      </section>
+    </div>
+
+    <p class="note">FINDER는 AIS/GPS/GIS와 작업 데이터 연동을 통해 실시간 모니터링을 지향해. 이 화면은 그 흐름을 브라우저 내 모의 객체로 시연해. [【2】](about:blank)</p>
+  </main>
+
+  <script type="module">
+    import {fmt, generateShips, generateTrucks, generateYTs, generateWorkers} from '../shared/util.js';
+
+    const ships = generateShips(4);
+    const trucks = generateTrucks(18).map(t=>({
+      id: t.id, x: Math.random()*700+10, y: Math.random()*320+20,
+      vx: (Math.random()-.5), vy: (Math.random()-.5)
+    }));
+    const yts = generateYTs(6).map(y=>({ ...y, x: Math.random()*700+10, y: Math.random()*320+20, vx: (Math.random()-.5), vy: (Math.random()-.5) }));
+    const workers = generateWorkers(10);
+
+    // KPI
+    function updateKPI(){
+      document.getElementById('k-ship').textContent = ships.length;
+      document.getElementById('k-truck').textContent = trucks.length;
+      document.getElementById('k-yt').textContent = yts.length;
+      document.getElementById('k-ts').textContent = fmt();
+    }
+
+    // Workers
+    function renderWorkers(){
+      const tb = document.querySelector('#tbl-workers tbody');
+      tb.innerHTML = workers.map(w=> `<tr><td>${w.role}</td><td>${w.status}</td></tr>`).join('');
+    }
+
+    // Canvas
+    const canvas = document.getElementById('monitorCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function move(ent){
+      ent.x += ent.vx; ent.y += ent.vy;
+      if(ent.x < 10 || ent.x > canvas.width-10) ent.vx *= -1;
+      if(ent.y < 10 || ent.y > canvas.height-10) ent.vy *= -1;
+    }
+    function drawDots(arr, color){
+      ctx.fillStyle = color;
+      for(const a of arr){
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, 4, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+    function draw(){
+      ctx.fillStyle = '#07101e';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      // 그리드
+      ctx.strokeStyle = 'rgba(255,255,255,.06)';
+      ctx.lineWidth = 1;
+      for(let x=0;x<canvas.width;x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
+      for(let y=0;y<canvas.height;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); }
+
+      // 도크 라벨
+      ctx.fillStyle = 'rgba(255,255,255,.25)';
+      ctx.fillText('Quay A', 20, 20);
+      ctx.fillText('Yard Blocks', 620, 340);
+
+      // 이동 및 그리기
+      ships.forEach(move); trucks.forEach(move); yts.forEach(move);
+      drawDots(ships, '#60a5fa');
+      drawDots(trucks, '#f59e0b');
+      drawDots(yts, '#34d399');
+
+      requestAnimationFrame(draw);
+    }
+
+    updateKPI();
+    renderWorkers();
+    draw();
+    setInterval(updateKPI, 1000);
+  </script>
+</body>
+</html>

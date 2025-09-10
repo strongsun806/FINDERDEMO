@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Port Scrap · 체인 원장</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="../style.css" rel="stylesheet" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>체인 원장</h1>
+    <p class="subtitle">결제/해제 트랜잭션을 연결해 보기(모의 해시)</p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h3>원장</h3>
+      <div class="toolbar">
+        <button id="add" class="btn">임의 트랜잭션 추가</button>
+        <a class="btn" href="./index.html">← Port Scrap 메인</a>
+      </div>
+      <table class="table" id="tbl-ledger">
+        <thead><tr><th>#</th><th>TX ID</th><th>타입</th><th>컨테이너</th><th>금액/사유</th><th>시간</th><th>PrevHash</th><th>Hash</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <p class="note">블록체인·핀테크 기반 정산 자동화 콘셉트를 간단한 체인(연결 해시)로 시각화했어. 실제 체인/PG 연동은 별도 백엔드가 필요해. [【1】](about:blank)</p>
+  </main>
+
+  <script type="module">
+    import {store, uid, fmt, sha256, mockContainerNo} from '../shared/util.js';
+
+    function getLedger(){
+      return store.get('ledger', []);
+    }
+
+    async function recomputeHashes(){
+      const arr = getLedger();
+      let prev = 'GENESIS';
+      for(let i=0;i<arr.length;i++){
+        const t = arr[i];
+        t.prevHash = prev;
+        t.hash = await sha256(`${t.id}|${t.type}|${t.cn}|${t.amount||t.reason||''}|${t.ts}|${prev}`);
+        prev = t.hash;
+      }
+      store.set('ledger', arr);
+      render();
+    }
+
+    function render(){
+      const arr = getLedger();
+      document.querySelector('#tbl-ledger tbody').innerHTML = arr.map((t,i)=>`
+        <tr>
+          <td>${i+1}</td>
+          <td>${t.id}</td>
+          <td>${t.type}</td>
+          <td>${t.cn ?? '-'}</td>
+          <td>${t.amount ? t.amount.toLocaleString()+'원' : (t.reason ?? '-')}</td>
+          <td>${t.ts}</td>
+          <td style="font-size:12px;color:#94a3b8">${t.prevHash?.slice(0,10)}...</td>
+          <td style="font-size:12px;color:#94a3b8">${t.hash?.slice(0,10)}...</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('add').onclick = async()=>{
+      const rndType = Math.random() < .5 ? 'PAYMENT' : 'RELEASE_OK';
+      const tx = {
+        id: uid('tx'),
+        type: rndType,
+        cn: mockContainerNo(),
+        amount: rndType==='PAYMENT' ? Math.round(Math.random()*50000+40000) : undefined,
+        reason: rndType==='RELEASE_OK' ? '수동 승인(데모)' : undefined,
+        ts: fmt()
+      };
+      store.push('ledger', tx);
+      await recomputeHashes();
+    };
+
+    // 초기 해시 계산
+    recomputeHashes();
+  </script>
+</body>
+</html>

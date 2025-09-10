@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>Port Scrap · 요율 조회</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="../style.css" rel="stylesheet" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>요율 조회</h1>
+    <p class="subtitle">표준화된 기준으로 자동 계산(모의)</p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h3>조건 입력</h3>
+      <div class="form-row">
+        <div>
+          <label>선사</label>
+          <select id="line" class="input">
+            <option>KLine</option><option>BlueSea</option><option>HanPacific</option><option>NeoOcean</option>
+          </select>
+        </div>
+        <div>
+          <label>터미널</label>
+          <select id="terminal" class="input">
+            <option>BCT</option><option>HPT</option><option>GCT</option><option>KKT</option>
+          </select>
+        </div>
+        <div>
+          <label>포워더</label>
+          <select id="fwd" class="input">
+            <option>FWD-A</option><option>FWD-B</option><option>FWD-C</option><option>FWD-D</option>
+          </select>
+        </div>
+        <div>
+          <label>컨테이너 번호</label>
+          <input id="cn" class="input" placeholder="예: ABCD1234567" />
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="calc" class="btn btn-primary">요율 계산</button>
+        <a class="btn" href="./index.html">← Port Scrap 메인</a>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:14px;">
+      <h3>결과</h3>
+      <table class="table" id="tbl-items">
+        <thead><tr><th>항목</th><th>금액</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="hr"></div>
+      <div class="kpis">
+        <div class="kpi"><h4>컨테이너</h4><div class="val" id="o-cn">-</div></div>
+        <div class="kpi"><h4>총액</h4><div class="val" id="o-total">-</div></div>
+      </div>
+    </section>
+
+    <p class="note">선사·터미널·포워더별 상이한 요율을 표준화하고 자동 요금 계산·조회로 전환하는 컨셉 시연이야. [【1】](about:blank)</p>
+  </main>
+
+  <script type="module">
+    import {calcRate, mockContainerNo} from '../shared/util.js';
+    const $ = (s)=>document.querySelector(s);
+    $('#cn').value = mockContainerNo();
+
+    document.getElementById('calc').onclick = ()=>{
+      const line = $('#line').value;
+      const terminal = $('#terminal').value;
+      const fwd = $('#fwd').value;
+      const cn = $('#cn').value.trim() || mockContainerNo();
+      const res = calcRate({line, terminal, fwd, cn});
+
+      document.querySelector('#tbl-items tbody').innerHTML = res.items
+        .map(it=> `<tr><td>${it.name}</td><td>${it.amount.toLocaleString()}원</td></tr>`).join('');
+      document.getElementById('o-cn').textContent = res.cn;
+      document.getElementById('o-total').textContent = res.total.toLocaleString()+'원';
+    };
+  </script>
+</body>
+</html>
